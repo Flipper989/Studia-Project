@@ -2,6 +2,9 @@
 
 # Projekt Zaliczeniowy P2 – Kółko i Krzyżyk (AI & Przeszukiwanie Przestrzeni Stanów)
 
+## 📋 Tablica zadań (Kanban)
+👉 **[Kliknij tutaj, aby otworzyć tablicę projektu (Todo / In progress / Done)](https://github.com/users/Flipper989/projects/1/views/2)**
+
 Projekt realizowany w języku **C++**, którego celem jest praktyczne zastosowanie algorytmów przeszukiwania przestrzeni stanów gry (Minimax, cięcia Alfa-Beta) oraz analiza ich złożoności obliczeniowej na przykładzie zmodyfikowanej gry w kółko i krzyżyk.
 
 ---
