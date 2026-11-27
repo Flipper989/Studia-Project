@@ -1,61 +1,64 @@
 #include "mapa.h"
 #include <iostream>
 
-//Konstruktor wykorzystujący schemat z mapa.h
-Map::Map(int row,int col,int winLength){
+// Konstruktor: zapisuje wymiary planszy, długość linii wygrywającej
+// i wypełnia dynamiczną planszę (wektor wektorów) zerami (0 = puste pole)
+Map::Map(int row, int col, int winLength) {
     this->row = row;
     this->col = col;
     this->winLength = winLength;
     board.assign(row, std::vector<int>(col, 0));
 }
 
-//System Rysowania GUI
-void Map::paintMap() const{
+// Rysuje planszę w konsoli wraz z ramkami oraz numeracją kolumn i wierszy
+void Map::paintMap() const {
+    // Górna ramka nad nagłówkiem kolumn
     printf(" ");
-    for(int z = 0;z < col;z++){
+    for (int z = 0; z < col; z++) {
         printf("===");
     }
     printf("\n");
+
+    // Numeracja kolumn (1..col)
     printf(" ");
-    int wynik;
-    for(int z = 0;z < col;z++){
-        wynik = z;
-        printf(" %d ",wynik+1);
+    for (int z = 0; z < col; z++) {
+        printf(" %d ", z + 1);
     }
     printf("\n");
-    
-    //Rysowanie numeracji wierszy.
-for(int r = 0; r < row;r++){
-    int wynik;
-    wynik = r;
-    printf("%d",wynik+1);
 
-    //Rysowanie rozgrywki.
- for(int c = 0;c < col;c++){
-    if(board[r][c] == 0){
-        printf("| |");
+    // Kolejne wiersze planszy wraz z etykietą wiersza i separatorami
+    for (int r = 0; r < row; r++) {
+        printf("%d", r + 1);
+
+        // Zawartość komórek w bieżącym wierszu: 0 = puste, 1 = O, 2 = X
+        for (int c = 0; c < col; c++) {
+            if (board[r][c] == 0) {
+                printf("| |");
+            } else if (board[r][c] == 1) {
+                printf("|O|");
+            } else if (board[r][c] == 2) {
+                printf("|X|");
+            }
+        }
+        printf("\n");
+
+        // Poziomy separator między wierszami
+        printf(" ");
+        for (int z = 0; z < col; z++) {
+            printf("---");
+        }
+        printf("\n");
     }
-    if(board[r][c] == 1){
-        printf("|O|");
+
+    // Dolna ramka zamykająca planszę i przejście do nowej linii
+    printf(" ");
+    for (int x = 0; x < col; x++) {
+        printf("===");
     }
-    if(board[r][c] == 2){
-        printf("|X|");
-    }
- }
- printf("\n");
- printf(" ");
-    for(int z = 0;z < col;z++){
-        printf("---");
-    }
- printf("\n");
-}
-printf(" ");
-for(int x = 0;x < col;x++){
-    printf("===");
-}
-printf("\n");
+    printf("\n");
 }
 
+// Stawia znak gracza (1 lub 2) na wskazanym polu, jeśli ruch jest poprawny
 bool Map::makeMove(const Move& move, int player) {
     if (player != 1 && player != 2) {
         return false;
@@ -70,6 +73,8 @@ bool Map::makeMove(const Move& move, int player) {
     board[move.row][move.col] = player;
     return true;
 }
+
+// Cofa ruch (zeruje pole), przydatne przy symulacjach ruchów przez AI
 bool Map::undoMove(const Move& move) {
     if (move.row < 0 || move.row >= row || move.col < 0 || move.col >= col) {
         return false;
@@ -81,6 +86,8 @@ bool Map::undoMove(const Move& move) {
     board[move.row][move.col] = 0;
     return true;
 }
+
+// Zwraca listę wszystkich wolnych pól na planszy
 std::vector<Move> Map::getLegalMoves() const {
     std::vector<Move> moves;
     for (int r = 0; r < row; r++) {
@@ -90,8 +97,10 @@ std::vector<Move> Map::getLegalMoves() const {
             }
         }
     }
-return moves;
+    return moves;
 }
+
+// Sprawdza, czy na planszy nie zostało już żadne wolne pole (0)
 bool Map::isFull() const {
     for (int r = 0; r < row; r++) {
         for (int c = 0; c < col; c++) {
@@ -102,6 +111,9 @@ bool Map::isFull() const {
     }
     return true;
 }
+
+// Sprawdza, czy któryś gracz ma winLength znaków pod rząd:
+// w poziomie, w pionie lub na jednej z dwóch przekątnych. Zwraca 1, 2 lub 0.
 int Map::checkWinner() const {
     const int dRow[4] = {0, 1, 1, 1};
     const int dCol[4] = {1, 0, 1, -1};
@@ -135,4 +147,17 @@ int Map::checkWinner() const {
     }
 
     return 0;
+}
+
+// Gettery odczytujące prywatne parametry planszy bez modyfikacji obiektu
+int Map::getRows() const {
+    return row;
+}
+
+int Map::getCols() const {
+    return col;
+}
+
+int Map::getWinLength() const {
+    return winLength;
 }
