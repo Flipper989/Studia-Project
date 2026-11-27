@@ -149,6 +149,14 @@ int Map::checkWinner() const {
     return 0;
 }
 
+// Zwraca wartość pola na planszy (0 = puste, 1 = O, 2 = X)
+int Map::getCell(int r, int c) const {
+    if (r < 0 || r >= row || c < 0 || c >= col) {
+        return 0;
+    }
+    return board[r][c];
+}
+
 // Gettery odczytujące prywatne parametry planszy bez modyfikacji obiektu
 int Map::getRows() const {
     return row;

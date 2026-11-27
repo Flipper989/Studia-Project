@@ -1,7 +1,6 @@
 #include "ui.h"
 #include <iostream>
 
-// Wczytuje liczbę całkowitą w przedziale [minVal, maxVal] i odrzuca błędne dane
 int UI::readIntInRange(const char* prompt, int minVal, int maxVal) const {
     int value = 0;
     while (true) {
@@ -10,7 +9,6 @@ int UI::readIntInRange(const char* prompt, int minVal, int maxVal) const {
             return value;
         }
 
-        // Gdy wejście jest nieliczbowe, resetujemy flagę błędu i czyścimy resztę linii
         if (!std::cin) {
             std::cin.clear();
             std::cin.ignore(10000, '\n');
@@ -20,18 +18,23 @@ int UI::readIntInRange(const char* prompt, int minVal, int maxVal) const {
     }
 }
 
-// Wyświetla menu główne i zwraca skonfigurowane parametry gry
 GameSettings UI::showMenuAndGetSettings() const {
     GameSettings settings;
 
-    std::cout << "==============================\n";
-    std::cout << "     KOLKO I KRZYZYK - MENU\n";
-    std::cout << "==============================\n";
+    std::cout << "==========================================\n";
+    std::cout << "          KOLKO I KRZYZYK - MENU\n";
+    std::cout << "==========================================\n";
     std::cout << "1. Czlowiek vs Czlowiek\n";
-    std::cout << "2. Czlowiek vs AI (zachlanny)\n";
+    std::cout << "2. Czlowiek vs AI\n";
     std::cout << "3. AI vs AI (symulacja)\n";
+    std::cout << "4. Eksperymenty (3x3, 4x4, 5x5) -> CSV\n";
 
-    int modeChoice = readIntInRange("Wybierz tryb gry", 1, 3);
+    int modeChoice = readIntInRange("Wybierz opcje", 1, 4);
+    if (modeChoice == 4) {
+        settings.runBenchmarks = true;
+        return settings;
+    }
+
     if (modeChoice == 1) {
         settings.mode = GameMode::HUMAN_VS_HUMAN;
     } else if (modeChoice == 2) {
@@ -40,11 +43,29 @@ GameSettings UI::showMenuAndGetSettings() const {
         settings.mode = GameMode::AI_VS_AI;
     }
 
-    // Ograniczamy rozmiar np. do 3..10, żeby konsola była czytelna i nie zacięła się na wielkiej planszy
+    if (settings.mode != GameMode::HUMAN_VS_HUMAN) {
+        std::cout << "\nStrategia AI:\n";
+        std::cout << "1. Zachlanna (szybka, lokalne priorytety)\n";
+        std::cout << "2. Minimax (pelne drzewo do maxDepth)\n";
+        std::cout << "3. Alfa-Beta (Minimax z odcinaniem galezi)\n";
+
+        int stratChoice = readIntInRange("Wybierz strategie AI", 1, 3);
+        if (stratChoice == 1) {
+            settings.strategy = AIStrategy::GREEDY;
+        } else if (stratChoice == 2) {
+            settings.strategy = AIStrategy::MINIMAX;
+        } else {
+            settings.strategy = AIStrategy::ALPHA_BETA;
+        }
+
+        if (settings.strategy != AIStrategy::GREEDY) {
+            settings.maxDepth = readIntInRange("Maksymalna glebokosc (maxDepth)", 1, 6);
+        }
+    }
+
     settings.rows = readIntInRange("Liczba wierszy", 3, 10);
     settings.cols = readIntInRange("Liczba kolumn", 3, 10);
 
-    // Długość linii wygrywającej nie może być większa niż dłuższy bok planszy
     int maxWin = (settings.rows > settings.cols) ? settings.rows : settings.cols;
     settings.winLength = readIntInRange("Dlugosc linii do wygranej", 3, maxWin);
 

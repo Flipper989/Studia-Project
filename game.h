@@ -15,12 +15,16 @@ private:
     Map map;
     AI ai;
     GameMode mode;
+    AIStrategy strategy;
+    int maxDepth;
     int currentPlayer; // 1 = O, 2 = X
 
     Move askHumanMove() const;
+    Move chooseAiMove();
     void printResult(int winner) const;
 
 public:
-    Game(int rows, int cols, int winLength, GameMode mode, int startPlayer = 1);
+    Game(int rows, int cols, int winLength, GameMode mode,
+         AIStrategy strategy = AIStrategy::GREEDY, int maxDepth = 4, int startPlayer = 1);
     void run();
 };

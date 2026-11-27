@@ -17,6 +17,7 @@ class Map{
     bool makeMove(const Move& move, int player);
     bool undoMove(const Move& move);
     std::vector<Move> getLegalMoves() const;
+    int getCell(int r, int c) const;
 
     int checkWinner() const;
     bool isFull() const;
